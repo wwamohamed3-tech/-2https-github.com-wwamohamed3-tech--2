@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>هدية لتوتي</title>
+<meta name="claude:search" content="لعبة مغامرة حب ثلاثية الأبعاد في حديقة ليلية. توتي تجمع القلوب والنجوم وتفتح الطريق إلى محمد الذي يعطيها هدية بصورة يختارها اللاعب، ثم يتعانقان. تعمل على الموبايل بعصا تحكم، وفيها موسيقى هادئة اختيارية.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;800&family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#fff4f0;--rose:#ff7aa8;--gold:#ffd77a;--night:#0a1030;box-sizing:border-box}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--night);color:var(--ink);font-family:Cairo,Tahoma,sans-serif;overflow:hidden;touch-action:none}
+canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
+.ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;background:radial-gradient(circle at 50% 30%,rgba(40,30,90,.78),rgba(6,8,30,.94));z-index:5}
+.ov.off{display:none}
+h1{font-size:clamp(34px,9vw,60px);margin:0;font-weight:800;color:var(--gold);text-shadow:0 0 24px rgba(255,200,120,.6)}
+p{margin:0;max-width:34ch;line-height:1.8;opacity:.92}
+button,.btn{font-family:inherit;font-size:18px;font-weight:800;border:0;border-radius:40px;padding:12px 26px;cursor:pointer;color:#3a1030;background:var(--gold);box-shadow:0 6px 22px rgba(255,190,110,.35)}
+.btn.sec{background:rgba(255,255,255,.14);color:var(--ink);box-shadow:none;border:1px solid rgba(255,255,255,.3);font-size:16px}
+#prev{width:84px;height:84px;border-radius:14px;object-fit:cover;border:2px solid var(--gold);display:none}
+#hud{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:10px;right:10px;display:none;justify-content:space-between;align-items:center;z-index:3;pointer-events:none}
+#hud>*{pointer-events:auto}
+#info{background:rgba(10,16,48,.6);padding:8px 16px;border-radius:24px;font-weight:800;font-size:16px}
+.ib{display:flex;gap:8px}.ib button{font-size:20px;padding:6px 13px;background:rgba(10,16,48,.6);color:var(--ink);box-shadow:none}
+#toast{position:fixed;top:30%;left:0;right:0;text-align:center;font-size:clamp(22px,6vw,30px);line-height:1.7;font-weight:800;color:#ffe9f0;text-shadow:0 0 12px #ff4d88,0 0 28px #ff2e63,0 2px 8px #000;opacity:0;transition:opacity .6s;z-index:3;pointer-events:none;padding:0 20px}
+#joy{position:fixed;left:calc(22px + env(safe-area-inset-left,0px));bottom:calc(26px + env(safe-area-inset-bottom,0px));width:124px;height:124px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.3);display:none;z-index:3}
+#knob{position:absolute;left:37px;top:37px;width:50px;height:50px;border-radius:50%;background:rgba(255,215,122,.85)}
+#card{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.6);opacity:0;transition:all .6s;z-index:4;background:#fff7ef;color:#5a1a3a;padding:12px 12px 16px;border-radius:14px;text-align:center;font-weight:800;box-shadow:0 0 50px rgba(255,170,200,.7);pointer-events:none}
+#card.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#card img{display:block;max-width:min(70vw,320px);max-height:44vh;border-radius:8px;margin-bottom:8px}
+#fin{position:fixed;left:0;right:0;bottom:calc(8% + env(safe-area-inset-bottom,0px));display:none;flex-direction:column;align-items:center;gap:16px;z-index:4;padding:0 20px;text-align:center}
+#fin div{font-size:clamp(22px,6vw,36px);font-weight:800;color:var(--gold);text-shadow:0 0 18px #000,0 0 30px rgba(255,120,170,.7);line-height:1.6}
+</style>
+</head>
+<body>
+<div id="start" class="ov">
+  <h1>هدية لتوتي</h1>
+  <p>مغامرة حب في حديقة ليلية، من محمد إلى توتي. اجمعي القلوب والنجوم، وافتحي الطريق إلى الهدية.</p>
+  <img id="prev" alt="">
+  <label class="btn sec" for="file">🎁 اختر صورة الهدية من جهازك</label>
+  <input id="file" type="file" accept="image/*" hidden>
+  <button id="go">ابدأ المغامرة</button>
+  <button class="btn sec" id="mus0">🎵 موسيقى: متوقفة</button>
+</div>
+<div id="hud"><div id="info"></div><div class="ib"><button id="mus">🎵</button><button id="pic">🎁</button><button id="rep">↻</button></div></div>
+<div id="toast"></div><div id="joy"><div id="knob"></div></div><div id="card"></div>
+<div id="fin"><div>أجمل هدية في حياتي هي إنتِ يا توتي — محمد ❤️</div><button id="again">إعادة اللعب</button></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x0a1030);scene.fog=new THREE.FogExp2(0x0c1236,0.016);
+const cam=new THREE.PerspectiveCamera(64,1,.1,300);
+const R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));document.body.prepend(R.domElement);
+function rs(){R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.fov=innerWidth<innerHeight?78:64;cam.updateProjectionMatrix()}
+addEventListener('resize',rs);rs();
+const M=(c,e,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,emissive:e||0,roughness:.7},o||{}));
+// lights
+scene.add(new THREE.HemisphereLight(0x8fa0ff,0x2a3a30,.75));
+const moonL=new THREE.DirectionalLight(0xbfd0ff,.7);moonL.position.set(-10,30,-20);scene.add(moonL);
+const warm=new THREE.PointLight(0xffc98a,1.1,14);scene.add(warm);
+// ground & path
+const g=new THREE.Mesh(new THREE.PlaneGeometry(90,100),M(0x1c3a2c));g.rotation.x=-Math.PI/2;g.position.z=-14;scene.add(g);
+const path=new THREE.Mesh(new THREE.PlaneGeometry(3.4,56),M(0x6e5a4c));path.rotation.x=-Math.PI/2;path.position.set(0,.01,-14);scene.add(path);
+// moon with M & S
+const mc=document.createElement('canvas');mc.width=mc.height=512;const x=mc.getContext('2d');
+let gr=x.createRadialGradient(256,256,20,256,256,256);gr.addColorStop(0,'#fffbe6');gr.addColorStop(1,'#f1e2a8');x.fillStyle=gr;x.fillRect(0,0,512,512);
+x.fillStyle='rgba(190,170,110,.28)';[[120,140,38],[380,120,26],[390,370,44],[130,380,30],[250,70,18]].forEach(c=>{x.beginPath();x.arc(c[0],c[1],c[2],0,7);x.fill()});
+const drawMoon=()=>{gr=x.createRadialGradient(256,256,20,256,256,256);gr.addColorStop(0,'#fffbe6');gr.addColorStop(1,'#f1e2a8');x.shadowBlur=0;x.fillStyle=gr;x.fillRect(0,0,512,512);x.fillStyle='rgba(190,170,110,.28)';[[120,140,38],[380,120,26],[390,370,44],[130,380,30],[250,70,18]].forEach(c=>{x.beginPath();x.arc(c[0],c[1],c[2],0,7);x.fill()});x.font='400 250px "Great Vibes","Snell Roundhand","Brush Script MT",cursive';x.textAlign='center';x.textBaseline='middle';
+x.shadowColor='#ff7a9c';x.shadowBlur=40;x.fillStyle='#fff8e0';x.strokeStyle='#e0708a';x.lineWidth=6;
+[['M',150],['S',362]].forEach(t=>{x.strokeText(t[0],t[1],262);x.fillText(t[0],t[1],262)});x.shadowBlur=24;x.fillStyle='#ff5c8a';x.beginPath();const hx0=256,hy0=300;x.moveTo(hx0,hy0+28);x.bezierCurveTo(hx0-46,hy0-6,hx0-24,hy0-48,hx0,hy0-22);x.bezierCurveTo(hx0+24,hy0-48,hx0+46,hy0-6,hx0,hy0+28);x.fill();x.shadowBlur=0;x.strokeStyle='rgba(255,140,170,.55)';x.lineWidth=4;x.beginPath();x.arc(256,256,222,0,7);x.stroke()};drawMoon();
+const mtex=new THREE.CanvasTexture(mc);const moon=new THREE.Mesh(new THREE.CircleGeometry(8.5,64),new THREE.MeshBasicMaterial({map:mtex,fog:false}));
+moon.position.set(0,24,-80);scene.add(moon);
+const hc=document.createElement('canvas');hc.width=hc.height=128;const hx=hc.getContext('2d');
+gr=hx.createRadialGradient(64,64,10,64,64,64);gr.addColorStop(0,'rgba(255,240,200,.7)');gr.addColorStop(1,'rgba(255,240,200,0)');hx.fillStyle=gr;hx.fillRect(0,0,128,128);
+const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(hc),blending:THREE.AdditiveBlending,fog:false,depthWrite:false}));
+halo.scale.set(40,40,1);halo.position.set(0,24,-80.5);scene.add(halo);
+const nc=document.createElement('canvas');nc.width=1024;nc.height=256;const nx=nc.getContext('2d');
+const drawNames=()=>{nx.clearRect(0,0,1024,256);nx.font='800 150px Cairo,Tahoma,sans-serif';nx.textAlign='center';nx.textBaseline='middle';nx.shadowColor='#ff6f9c';nx.shadowBlur=36;nx.fillStyle='#fff3e0';nx.strokeStyle='#ff8fb3';nx.lineWidth=5;const s='محمد ♥ توتي';nx.strokeText(s,512,135);nx.fillText(s,512,135)};
+drawNames();const ntex=new THREE.CanvasTexture(nc);
+const names=new THREE.Sprite(new THREE.SpriteMaterial({map:ntex,fog:false,transparent:true,depthWrite:false}));names.scale.set(34,8.5,1);names.position.set(0,11.5,-79);scene.add(names);
+if(document.fonts)Promise.all([document.fonts.load('400 100px "Great Vibes"','MS'),document.fonts.load('800 100px Cairo','محمد')]).then(()=>{drawMoon();drawNames();mtex.needsUpdate=true;ntex.needsUpdate=true}).catch(()=>{});
+// stars
+{const p=[];for(let i=0;i<500;i++){const a=Math.random()*6.28,e=.1+Math.random()*1.2,r=140;p.push(Math.cos(a)*Math.cos(e)*r,Math.sin(e)*r,-Math.abs(Math.sin(a)*Math.cos(e)*r)-10)}
+const b=new THREE.BufferGeometry();b.setAttribute('position',new THREE.Float32BufferAttribute(p,3));
+scene.add(new THREE.Points(b,new THREE.PointsMaterial({color:0xffffff,size:1.3,fog:false})))}
+// fireflies
+const FN=70,fp=new Float32Array(FN*3),fb=[];
+for(let i=0;i<FN;i++){fb.push([Math.random()*40-20,.6+Math.random()*3,Math.random()*60-40,Math.random()*6]);}
+const fgeo=new THREE.BufferGeometry();fgeo.setAttribute('position',new THREE.BufferAttribute(fp,3));
+scene.add(new THREE.Points(fgeo,new THREE.PointsMaterial({color:0xfff2a0,size:.22,blending:THREE.AdditiveBlending,depthWrite:false})));
+// trees & flowers
+function tree(px,pz,s){const t=new THREE.Group();const k=new THREE.Mesh(new THREE.CylinderGeometry(.18,.25,1.4,6),M(0x4a3426));k.position.y=.7;t.add(k);
+for(let i=0;i<3;i++){const c=new THREE.Mesh(new THREE.ConeGeometry(1.5-i*.3,2.2,8),M(0x1f5a3c));c.position.y=2+i*.9;t.add(c)}
+t.position.set(px,0,pz);t.scale.setScalar(s);scene.add(t)}
+for(let i=0;i<46;i++){const side=Math.random()<.5?-1:1;tree(side*(8+Math.random()*16),-42+Math.random()*58,.8+Math.random()*.8)}
+const fg=new THREE.SphereGeometry(.13,6,6),fcol=[0xff6f9c,0xffd36e,0xc89bff,0xff9a7a];
+for(let i=0;i<130;i++){const px=Math.random()*30-15;if(Math.abs(px)<2.2)continue;const c=fcol[i%4];
+const f=new THREE.Mesh(fg,M(c,c,{emissiveIntensity:.5}));f.position.set(px,.15,Math.random()*60-44);scene.add(f)}
+for(let i=0;i<8;i++){const z=12-i*7;[-2.4,2.4].forEach(px=>{const l=new THREE.Mesh(new THREE.SphereGeometry(.2,8,8),new THREE.MeshBasicMaterial({color:0xffd98a}));l.position.set(px,2.1,z);scene.add(l);
+const p=new THREE.Mesh(new THREE.CylinderGeometry(.04,.05,2.1,6),M(0x222233));p.position.set(px,1,z);scene.add(p)})}
+// people
+function person(female,col,hair){const G=new THREE.Group(),skin=M(0xffd7b5);
+const mk=(geo,m,px,py,pz,par)=>{const o=new THREE.Mesh(geo,m);o.position.set(px,py,pz);(par||G).add(o);return o};
+const legs=[-1,1].map(s=>{const p=new THREE.Group();p.position.set(s*.14,.62,0);G.add(p);mk(new THREE.CylinderGeometry(.08,.07,.62,8),female?skin:M(0x2c3550),0,-.31,0,p);if(!female)mk(new THREE.BoxGeometry(.18,.1,.3),M(0x222222),0,-.64,.05,p);else mk(new THREE.SphereGeometry(.09,8,8),M(0xb33a6a),0,-.62,.04,p);return p});
+const arms=[-1,1].map(s=>{const p=new THREE.Group();p.position.set(s*.32,1.38,0);G.add(p);mk(new THREE.CylinderGeometry(.065,.055,.55,8),female?skin:M(col),0,-.27,0,p);mk(new THREE.SphereGeometry(.07,8,8),skin,0,-.56,0,p);return p});
+const body=new THREE.Group();G.add(body);
+if(female){mk(new THREE.ConeGeometry(.55,.95,20,1,true),M(col,0x401030,{side:2,emissiveIntensity:.15}),0,.82,0,body);mk(new THREE.CylinderGeometry(.19,.24,.4,12),M(col),0,1.28,0,body);mk(new THREE.TorusGeometry(.22,.035,6,16),M(0xffe08a),0,1.1,0,body).rotation.x=Math.PI/2}
+else{mk(new THREE.BoxGeometry(.58,.78,.32),M(col),0,1.1,0,body)}
+mk(new THREE.SphereGeometry(.23,16,16),skin,0,1.68,0,body);
+const hr=new THREE.Group();body.add(hr);
+if(female){mk(new THREE.SphereGeometry(.26,16,16),M(hair),0,1.72,-.04,hr).scale.set(1,1,.95);const ln=mk(new THREE.CylinderGeometry(.22,.12,.8,10),M(hair),0,1.28,-.14,hr);
+mk(new THREE.SphereGeometry(.07,8,8),M(0xff7aa8,0xff7aa8),.2,1.9,.05,hr)}
+else{mk(new THREE.SphereGeometry(.245,16,12,0,6.28,0,1.7),M(hair),0,1.7,-.02,hr)}
+[-1,1].forEach(s=>{mk(new THREE.SphereGeometry(.03,6,6),new THREE.MeshBasicMaterial({color:0x222222}),s*.08,1.7,.21,body);if(female)mk(new THREE.SphereGeometry(.035,6,6),new THREE.MeshBasicMaterial({color:0xff9fb0}),s*.14,1.63,.19,body)});
+mk(new THREE.BoxGeometry(.08,.02,.02),new THREE.MeshBasicMaterial({color:0xb04050}),0,1.62,.22,body);
+scene.add(G);return{G,legs,arms,body,hr}}
+const toti=person(true,0xe8588e,0x2a1a22),mo=person(false,0x3b6fd0,0x1a1410);
+mo.G.position.set(8,0,-32);
+function walkAnim(p,sp,t){const s=Math.sin(t*9)*.7*sp;p.legs[0].rotation.x=s;p.legs[1].rotation.x=-s;if(!p.hold){p.arms[0].rotation.x=-s*.7;p.arms[1].rotation.x=s*.7}
+p.body.position.y=Math.abs(Math.sin(t*9))*.04*sp+Math.sin(t*2)*.008;p.hr.rotation.x=Math.sin(t*9)*.05*sp}
+// gift
+const gift=new THREE.Group();{const b=new THREE.Mesh(new THREE.BoxGeometry(.7,.6,.7),M(0xd94a6a,0x300010,{emissiveIntensity:.2}));gift.add(b);
+const rb=M(0xffd77a,0x806010,{emissiveIntensity:.3});[[.12,.62,.72],[.72,.62,.12]].forEach(d=>gift.add(new THREE.Mesh(new THREE.BoxGeometry(...d),rb)));
+const bw=new THREE.Mesh(new THREE.TorusGeometry(.14,.05,8,16),rb);bw.position.y=.38;gift.add(bw);scene.add(gift)}
+const photo=new THREE.Mesh(new THREE.PlaneGeometry(.5,.5),new THREE.MeshBasicMaterial({color:0xffffff}));photo.position.z=.355;photo.visible=false;gift.add(photo);
+const hold=(p,v)=>{p.hold=v};
+// gate & barrier
+const gate=new THREE.Group();gate.position.set(0,0,-16);scene.add(gate);
+const gm=M(0xb8a8ff,0x6a4cff,{emissiveIntensity:.6});
+[-2.2,2.2].forEach(px=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(.18,.22,4,8),gm);c.position.set(px,2,0);gate.add(c)});
+const arch=new THREE.Mesh(new THREE.TorusGeometry(2.2,.15,8,24,Math.PI),gm);arch.position.y=4;gate.add(arch);
+const bar=new THREE.Mesh(new THREE.PlaneGeometry(4.4,4.2),new THREE.MeshBasicMaterial({color:0x9a7bff,transparent:true,opacity:.35,side:2}));bar.position.y=2.1;gate.add(bar);
+const carpet=new THREE.Mesh(new THREE.PlaneGeometry(2.4,18),new THREE.MeshBasicMaterial({color:0xffe08a,transparent:true,opacity:0}));carpet.rotation.x=-Math.PI/2;carpet.position.set(0,.03,-25);scene.add(carpet);
+// collectibles
+const hs=new THREE.Shape();hs.moveTo(.25,.25);hs.bezierCurveTo(.25,.25,.2,0,0,0);hs.bezierCurveTo(-.3,0,-.3,.35,-.3,.35);hs.bezierCurveTo(-.3,.55,-.1,.77,.25,.95);hs.bezierCurveTo(.6,.77,.8,.55,.8,.35);hs.bezierCurveTo(.8,.35,.8,0,.5,0);hs.bezierCurveTo(.35,0,.25,.25,.25,.25);
+const hg=new THREE.ExtrudeGeometry(hs,{depth:.2,bevelEnabled:true,bevelSize:.05,bevelThickness:.05,bevelSegments:2});hg.translate(-.25,-.45,-.1);hg.scale(.75,.75,.75);
+const ss=new THREE.Shape();for(let i=0;i<10;i++){const r=i%2?.2:.5,a=i*Math.PI/5+Math.PI/2;i?ss.lineTo(Math.cos(a)*r,Math.sin(a)*r):ss.moveTo(Math.cos(a)*r,Math.sin(a)*r)}
+const sg=new THREE.ExtrudeGeometry(ss,{depth:.15,bevelEnabled:true,bevelSize:.04,bevelThickness:.04,bevelSegments:1});sg.translate(0,0,-.07);
+const hearts=[],stars=[];
+const MSG=['تعارفنا كان أجمل صدفة في حياتي… يوم ٢٠/٤ ✨','ضحكتك يا توتي أحلى حاجة بتحصل في يومي 💖','معاكِ الدنيا أهدى وأحلى وأجمل 🌙','قلبي اختارك من أول لحظة، وعمره ما هيندم ❤️','كل يوم بحبك أكتر من اللي قبله 💗','إنتِ الأمان اللي كنت بدوّر عليه طول عمري 🤍','وجودك جنبي هو أكبر هدية ربنا بعتهالي 🎁','ومحمد بيحبك… أكتر مما الكلام يقدر يقول ❤️'],HN=MSG.length;
+const msg=s=>{const t=$('toast');t.textContent=s;t.style.opacity=1;clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.opacity=0,4200)};
+const glowTex=new THREE.CanvasTexture(hc);
+for(let i=0;i<HN;i++){const h=new THREE.Mesh(hg,M(0xff2e63,0xff1f55,{emissiveIntensity:.9,roughness:.25,metalness:.35}));const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xff4d88,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:.9}));gl.scale.set(2.6,2.6,1);gl.position.set(0,.2,-.2);h.add(gl);hearts.push(h)}
+[...hearts,...stars].forEach(o=>scene.add(o));
+function scatter(arr){arr.forEach(o=>{o.position.set(Math.random()*20-10,1.1,Math.random()*18-12);if(Math.abs(o.position.x)<1&&o.position.z<-8)o.position.x=3;o.userData.got=false;o.visible=false})}
+// particles
+const parts=[],pg=new THREE.SphereGeometry(.07,6,6);
+function burst(p,c,n){for(let i=0;i<n;i++){const m=new THREE.Mesh(pg,new THREE.MeshBasicMaterial({color:c,transparent:true}));m.position.copy(p);m.userData.v=new THREE.Vector3((Math.random()-.5)*3,Math.random()*3+1,(Math.random()-.5)*3);m.userData.l=1;scene.add(m);parts.push(m)}}
+// audio
+let AC,musOn=false,mt;
+function beep(f,d,v){if(!AC)return;const o=AC.createOscillator(),gn=AC.createGain();o.type='sine';o.frequency.value=f;gn.gain.setValueAtTime(v||.08,AC.currentTime);gn.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(gn);gn.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}
+const notes=[261.6,329.6,392,523.3,392,329.6,293.7,349.2,440,523.3,440,349.2];let ni=0;
+function music(){musOn=!musOn;if(musOn){AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();mt=setInterval(()=>{beep(notes[ni%12],1.4,.05);if(ni%4==0)beep(notes[ni%12]/2,2.2,.04);ni++},520)}else clearInterval(mt);
+$('mus0').textContent='🎵 موسيقى: '+(musOn?'تعمل':'متوقفة');$('mus').style.opacity=musOn?1:.5}
+$('mus0').onclick=$('mus').onclick=music;$('mus').style.opacity=.5;
+// image
+$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{photo.material.map=new THREE.CanvasTexture(im);photo.material.needsUpdate=true;photo.visible=true;$('prev').src=im.src;$('prev').style.display='block';gift.userData.src=im.src};im.src=r.result};r.readAsDataURL(f)};
+$('pic').onclick=()=>$('file').click();
+// input
+const inp={x:0,z:0},keys={};
+addEventListener('keydown',e=>keys[e.key.toLowerCase()]=1);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
+const joy=$('joy'),kn=$('knob');let jid=null;
+function jm(e){const r=joy.getBoundingClientRect(),cx=r.left+62,cy=r.top+62;let dx=(e.clientX-cx)/50,dy=(e.clientY-cy)/50;const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l}inp.x=dx;inp.z=dy;kn.style.transform=`translate(${dx*40}px,${dy*40}px)`}
+joy.addEventListener('pointerdown',e=>{jid=e.pointerId;joy.setPointerCapture(jid);jm(e)});
+joy.addEventListener('pointermove',e=>{if(e.pointerId===jid)jm(e)});
+['pointerup','pointercancel'].forEach(n=>joy.addEventListener(n,()=>{jid=null;inp.x=inp.z=0;kn.style.transform=''}));
+// game
+let state='menu',stage=1,count=0,T=0,E={ph:0,t:0},open=false,camL=new THREE.Vector3(0,2,0);
+const toast=s=>{const t=$('toast');t.textContent=s;t.style.opacity=1;clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.opacity=0,2600)};
+function hud(){$('info').textContent=stage==1?`القلوب ❤️ ${count}/${HN}`:'امشي إلى محمد 🎁'}
+function reset(){stage=1;count=0;open=false;E={ph:0,t:0};scatter(hearts);scatter(stars);hearts.forEach(h=>h.visible=true);
+toti.G.position.set(0,0,10);toti.G.rotation.y=Math.PI;mo.G.position.set(0,0,-34);mo.G.rotation.y=0;
+gift.visible=true;gift.scale.setScalar(1);gift.position.set(0,1.25,-33.45);gift.rotation.set(0,0,0);
+hold(mo,1);mo.arms.forEach(a=>a.rotation.set(-.95,0,0));hold(toti,0);toti.arms.forEach(a=>a.rotation.set(0,0,0));bar.visible=true;gm.emissive.setHex(0x6a4cff);carpet.material.opacity=0;
+$('fin').style.display='none';$('card').classList.remove('on');hud();state='play'}
+function begin(){$('start').classList.add('off');$('hud').style.display='flex';$('joy').style.display='block';reset();toast('اجمعي القلوب يا توتي… في كل قلب رسالة ليكِ ❤️')}
+$('go').onclick=begin;$('rep').onclick=$('again').onclick=reset;
+function collect(arr,col){arr.forEach(o=>{if(o.visible&&o.position.distanceTo(new THREE.Vector3(toti.G.position.x,1.1,toti.G.position.z))<1.1){o.visible=false;count++;burst(o.position,col,22);beep(660+count*60,.35,.1);hud();msg(MSG[count-1]);
+if(count>=HN){if(stage==1){stage=3;open=true;bar.visible=false;gm.emissive.setHex(0xffb84a);carpet.material.opacity=.45;setTimeout(()=>toast('انفتح الطريق! امشي إلى محمد 🎁'),4400);hud();beep(1040,1,.1)}
+else if(stage==2){stage=3;open=true;bar.visible=false;gm.emissive.setHex(0xffb84a);carpet.material.opacity=.45;toast('انفتح الطريق! امشي إلى محمد 🎁');hud();beep(1040,1,.1)}}}})}
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function loop(){requestAnimationFrame(loop);const dt=Math.min(clk.getDelta(),.05);T+=dt;const P=toti.G.position;let sp=0;
+if(state==='play'){let ix=inp.x+(keys.arrowright||keys.d?1:0)-(keys.arrowleft||keys.a?1:0),iz=inp.z+(keys.arrowdown||keys.s?1:0)-(keys.arrowup||keys.w?1:0);
+const l=Math.hypot(ix,iz);if(l>.08){const n=Math.min(l,1);ix/=l;iz/=l;sp=n;P.x+=ix*n*4.2*dt;P.z+=iz*n*4.2*dt;
+let a=Math.atan2(ix,iz),d=a-toti.G.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));toti.G.rotation.y+=d*Math.min(1,dt*12)}
+P.x=clamp(P.x,-15,15);P.z=clamp(P.z,open?-40:-14.6,13);
+if(stage==1)collect(hearts,0xff6f9c);else if(stage==2)collect(stars,0xffd23c);
+if(open&&Math.hypot(P.x-mo.G.position.x,P.z-mo.G.position.z)<7){state='end';E={ph:0,t:0}}}
+else if(state==='end')endUpd(dt);
+walkAnim(toti,state==='end'&&E.ph>0?0:(sp||(state==='end'&&E.ph==0?1:0)),T);walkAnim(mo,0,T);
+if(mo.hold&&state!=='end'){mo.arms.forEach(a=>a.rotation.x=-.95)}
+hearts.concat(stars).forEach((o,i)=>{if(!o.visible)return;o.rotation.y=T*2+i;o.position.y=1.1+Math.sin(T*2+i)*.15;o.scale.setScalar(1.25+Math.sin(T*3+i)*.1)});
+warm.position.set(P.x,3,P.z+1);
+for(let i=0;i<FN;i++){const b=fb[i];fp[i*3]=b[0]+Math.sin(T*.5+b[3])*1.5;fp[i*3+1]=b[1]+Math.sin(T*.8+b[3]*2)*.5;fp[i*3+2]=b[2]+Math.cos(T*.4+b[3])*1.5}fgeo.attributes.position.needsUpdate=true;
+for(let i=parts.length-1;i>=0;i--){const p=parts[i],u=p.userData;u.l-=dt*(u.heart?.45:1);u.v.y-=(u.heart?.3:6)*dt;p.position.addScaledVector(u.v,dt);p.material.opacity=Math.max(u.l,0);if(u.l<=0){scene.remove(p);parts.splice(i,1)}}
+const bc=bar.visible?1:0;gate.children.forEach(c=>{});
+// camera
+let cp,cl;
+if(state==='end'&&E.ph>0){cp=new THREE.Vector3(mo.G.position.x+4.6,2.1,mo.G.position.z+1.5);cl=new THREE.Vector3(mo.G.position.x,1.35,mo.G.position.z+1.2)}
+else{cp=new THREE.Vector3(P.x*.6,4,P.z+10);cl=new THREE.Vector3(P.x*.6,2.4,P.z-6)}
+cam.position.lerp(cp,Math.min(1,dt*3));camL.lerp(cl,Math.min(1,dt*3));cam.lookAt(camL);
+moon.quaternion.copy(cam.quaternion);
+R.render(scene,cam)}
+function endUpd(dt){E.t+=dt;const P=toti.G.position,m=mo.G.position;
+if(E.ph==0){const tx=m.x,tz=m.z+1.9,dx=tx-P.x,dz=tz-P.z,d=Math.hypot(dx,dz);
+if(d>.06){const s=Math.min(2.8*dt,d);P.x+=dx/d*s;P.z+=dz/d*s;let a=Math.atan2(dx,dz),df=a-toti.G.rotation.y;df=Math.atan2(Math.sin(df),Math.cos(df));toti.G.rotation.y+=df*Math.min(1,dt*10)}
+else{toti.G.rotation.y=Math.PI;E.ph=1;E.t=0;hold(toti,1)}}
+else if(E.ph==1){const p=clamp(E.t/1.6,0,1);gift.position.set(m.x,1.25,m.z+.55+p*.7);toti.arms.forEach(a=>a.rotation.x+=(-.95-a.rotation.x)*Math.min(1,dt*6));
+if(E.t>1.7&&!E.card){E.card=1;const c=$('card');c.innerHTML=(gift.userData.src?`<img src="${gift.userData.src}" alt="">`:'')+'<div>هدية لكِ يا توتي 💝</div>';c.classList.add('on');beep(784,1,.1)}
+if(E.t>4.8){$('card').classList.remove('on');burst(gift.position,0xffd77a,30);gift.visible=false;E.ph=2;E.t=0;E.card=0}}
+else if(E.ph==2){const p=clamp(E.t/1.8,0,1),e=p*p*(3-2*p);P.z=m.z+1.9-1.3*e;
+[mo,toti].forEach(q=>q.arms.forEach((a,i)=>{const k=Math.min(1,dt*4);a.rotation.x+=(-1.3-a.rotation.x)*k;a.rotation.z+=((i?-.85:.85)-a.rotation.z)*k}));
+E.b=(E.b||0)+dt;if(E.b>.22){E.b=0;const h=new THREE.Mesh(new THREE.SphereGeometry(.11,8,8),new THREE.MeshBasicMaterial({color:Math.random()<.5?0xff5c8a:0xffb3cc,transparent:true}));h.position.set(m.x+(Math.random()-.5)*1.6,1.6,m.z+.9+(Math.random()-.5)*.8);h.userData.v=new THREE.Vector3((Math.random()-.5)*.8,.9+Math.random(),(Math.random()-.5)*.8);h.userData.l=1;h.userData.heart=1;scene.add(h);parts.push(h)}
+if(E.t>4.2&&E.ph==2){E.ph=3;$('fin').style.display='flex'}}}
+const clk=new THREE.Clock();
+mo.G.rotation.y=0;toti.G.position.set(0,0,10);gift.position.set(0,1.25,-33.45);mo.arms.forEach(a=>a.rotation.x=-.95);hold(mo,1);
+scatter(hearts);scatter(stars);toti.G.rotation.y=Math.PI;
+loop();
+</script>
+</body>
+</html>
